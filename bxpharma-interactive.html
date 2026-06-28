@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BXPHARMA Ratio Dashboard</title>
+  <style>
+    :root {
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --paper: #f6f7f4;
+      --panel: #ffffff;
+      --green: #0f8a5f;
+      --amber: #b9770e;
+      --red: #b42318;
+      --blue: #2166a5;
+      --violet: #6b4bb7;
+      --gold: #b8860b;
+      --shadow: 0 18px 42px rgba(21, 30, 45, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(246,247,244,.72), rgba(246,247,244,.98)),
+        radial-gradient(circle at 9% 12%, rgba(15,138,95,.10), transparent 26%),
+        radial-gradient(circle at 92% 0%, rgba(33,102,165,.12), transparent 22%),
+        var(--paper);
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid rgba(24,32,42,.13);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #17324d;
+      color: white;
+      font-weight: 800;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 42px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .date-pill {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.7);
+      border-radius: 8px;
+      font-size: 13px;
+      color: #344054;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(24,32,42,.10);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 22px;
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .price {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .price strong {
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: .95;
+      letter-spacing: 0;
+    }
+
+    .gain {
+      color: var(--green);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .verdict {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .verdict h2 {
+      margin: 0;
+      font-size: clamp(22px, 2.2vw, 30px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .verdict p {
+      margin: 0;
+      color: #475467;
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 680px;
+    }
+
+    .scorebox {
+      align-self: stretch;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      padding: 18px;
+      background: #f8faf9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .score {
+      width: 148px;
+      height: 148px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--green) calc(var(--score) * 1%), #e6ebef 0);
+      position: relative;
+    }
+
+    .score::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      background: white;
+      border-radius: 50%;
+      border: 1px solid #edf0f3;
+    }
+
+    .score span {
+      position: relative;
+      z-index: 1;
+      font-size: 34px;
+      font-weight: 850;
+    }
+
+    .score-label {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .card {
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 138px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .value {
+      margin-top: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .value strong {
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 8px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 750;
+      color: #fff;
+      background: var(--green);
+    }
+
+    .tag.warn { background: var(--amber); }
+    .tag.bad { background: var(--red); }
+    .tag.blue { background: var(--blue); }
+    .tag.violet { background: var(--violet); }
+
+    .range {
+      margin-top: 14px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green) 0 36%, var(--amber) 36% 70%, var(--red) 70% 100%);
+      position: relative;
+    }
+
+    .thumb {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background: #1d2939;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      transform: translate(-50%, -50%);
+      left: var(--pos);
+    }
+
+    .side {
+      padding: 18px;
+    }
+
+    .side h2, .section h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .control {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control:last-child { border-bottom: 0; }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #344054;
+    }
+
+    .control-row strong {
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .input-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .input-field.wide {
+      grid-column: span 2;
+    }
+
+    .input-field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .input-field input,
+    .input-field textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    .input-field textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .input-field input:focus,
+    .input-field textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(33,102,165,.14);
+      background: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #17324d;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      padding: 0 13px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: #17324d;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      accent-color: var(--blue);
+    }
+
+    .section {
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfd;
+    }
+
+    .fact strong {
+      display: block;
+      font-size: 21px;
+      margin-top: 6px;
+      letter-spacing: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 54px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #344054;
+    }
+
+    .track {
+      height: 13px;
+      border-radius: 999px;
+      background: #eef1f5;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: var(--w);
+      background: var(--blue);
+      border-radius: 999px;
+    }
+
+    .fill.green { background: var(--green); }
+    .fill.amber { background: var(--amber); }
+    .fill.violet { background: var(--violet); }
+
+    .note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .decision {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .decision div {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: #344054;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 4px;
+      background: var(--green);
+    }
+
+    .dot.amber { background: var(--amber); }
+    .dot.blue { background: var(--blue); }
+    .dot.violet { background: var(--violet); }
+
+    /* ── Tier 1 section ── */
+    .tier1-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #c9a227 0%, #8a6200 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+
+    .tier1-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .card.tier1 {
+      border-top: 3px solid #c9a227;
+      min-height: 148px;
+    }
+
+    .card-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .input-sub-header {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .input-sub-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .grid, .hero, .split { grid-template-columns: 1fr; }
+      .cards, .facts, .tier1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scorebox { justify-items: center; }
+    }
+
+    @media (max-width: 560px) {
+      main { width: min(100vw - 18px, 1180px); padding-top: 12px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .input-grid { grid-template-columns: 1fr; }
+      .input-field.wide { grid-column: span 1; }
+      .cards, .facts, .tier1-grid { grid-template-columns: 1fr; }
+      .hero, .side, .section { padding: 14px; }
+      .bar-row { grid-template-columns: 64px 1fr 46px; }
+      .price strong { font-size: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" id="stockMark">BX</div>
+        <div>
+          <h1 id="stockTitle">BXPHARMA Ratio View</h1>
+          <p class="subtitle" id="stockSubtitle">Beximco Pharmaceuticals Ltd. | DSE Tier 1 screening</p>
+        </div>
+      </div>
+      <div class="date-pill" id="sourceDate">DSE data: Jun 18, 2026</div>
+    </header>
+
+    <!-- ── Stock Inputs ── -->
+    <section class="panel section">
+      <h2>Stock Inputs</h2>
+
+      <!-- Core inputs (original) -->
+      <div class="input-grid">
+        <div class="input-field">
+          <label for="tickerInput">Ticker</label>
+          <input id="tickerInput" value="BXPHARMA">
+        </div>
+        <div class="input-field wide">
+          <label for="nameInput">Company</label>
+          <input id="nameInput" value="Beximco Pharmaceuticals Ltd.">
+        </div>
+        <div class="input-field">
+          <label for="dateInput">Data Date</label>
+          <input id="dateInput" value="Jun 18, 2026">
+        </div>
+        <div class="input-field">
+          <label for="priceInput">Price</label>
+          <input id="priceInput" type="number" min="0" step="0.01" value="141.70">
+        </div>
+        <div class="input-field">
+          <label for="epsInput">Latest EPS</label>
+          <input id="epsInput" type="number" min="0" step="0.01" value="13.07">
+        </div>
+        <div class="input-field">
+          <label for="dividendInput">Dividend/Share</label>
+          <input id="dividendInput" type="number" min="0" step="0.01" value="4.00">
+        </div>
+        <div class="input-field">
+          <label for="changeInput">Day Change %</label>
+          <input id="changeInput" type="number" step="0.01" value="5.20">
+        </div>
+        <div class="input-field wide">
+          <label for="epsHistory">EPS History</label>
+          <textarea id="epsHistory">2020: 8.67
+2021: 11.49
+2022: 11.20
+2023: 10.34
+2024: 13.07</textarea>
+        </div>
+      </div>
+
+      <!-- Tier 1 additional inputs -->
+      <div class="input-sub-header">
+        <div class="input-sub-label">★ Tier 1 Additional Inputs</div>
+        <div class="input-grid">
+          <div class="input-field">
+            <label for="navInput">NAV / Book Value per Share</label>
+            <input id="navInput" type="number" min="0" step="0.01" value="73.50">
+          </div>
+          <div class="input-field">
+            <label for="revenueInput">Revenue per Share</label>
+            <input id="revenueInput" type="number" min="0" step="0.01" value="88.40">
+          </div>
+          <div class="input-field">
+            <label for="roeInput">ROE %</label>
+            <input id="roeInput" type="number" min="0" max="100" step="0.01" value="14.50">
+          </div>
+          <div class="input-field">
+            <label for="directorInput">Director / Sponsor Holding %</label>
+            <input id="directorInput" type="number" min="0" max="100" step="0.01" value="38.50">
+          </div>
+          <div class="input-field">
+            <label for="dseAvgPeInput">DSE Historical Avg P/E</label>
+            <input id="dseAvgPeInput" type="number" min="1" step="0.1" value="15.0">
+          </div>
+        </div>
+        <p class="note">NAV, Revenue/Share, ROE, and Director Holding must be entered from annual reports or DSE disclosures. DSE historical avg P/E is used for P/E comparison.</p>
+      </div>
+
+      <div class="toolbar">
+        <button id="fetchDse" type="button">Fetch DSE</button>
+        <button id="applyStock" type="button">Apply Stock</button>
+        <button id="useHistory" type="button" class="secondary">Use EPS History Growth</button>
+        <button id="resetBx" type="button" class="secondary">Reset BXPHARMA</button>
+      </div>
+      <p class="note" id="fetchStatus">For another stock, enter ticker and click Fetch DSE.</p>
+    </section>
+
+    <!-- ── Hero + Scenario ── -->
+    <section class="grid">
+      <div>
+        <div class="panel hero">
+          <div>
+            <div class="price">
+              <strong id="heroPrice">৳141.70</strong>
+              <span class="gain" id="heroChange">+5.20%</span>
+            </div>
+            <div class="verdict">
+              <h2 id="mainVerdict">Reasonable valuation, but near high price zone</h2>
+              <p id="mainText">P/E is comfortable, PEG depends on growth assumption, and PEGY improves because the stock pays cash dividend. Price is close to its 52-week high, so entry needs patience.</p>
+            </div>
+          </div>
+          <div class="scorebox">
+            <div class="score" id="scoreRing" style="--score: 72"><span id="scoreText">72</span></div>
+            <div class="score-label">Tier 1 quality score</div>
+          </div>
+        </div>
+
+        <!-- Core ratio cards (P/E, PEG, PEGY) -->
+        <div class="cards">
+          <article class="card">
+            <div class="label">Audited P/E</div>
+            <div class="value"><strong id="peValue">10.84</strong><span>x</span></div>
+            <div class="tag" id="peTag">Good</div>
+            <div class="range"><span class="thumb" id="peThumb" style="--pos: 36%"></span></div>
+          </article>
+          <article class="card">
+            <div class="label">PEG</div>
+            <div class="value"><strong id="pegValue">0.89</strong><span>x</span></div>
+            <div class="tag" id="pegTag">Attractive</div>
+            <div class="range"><span class="thumb" id="pegThumb" style="--pos: 30%"></span></div>
+          </article>
+          <article class="card">
+            <div class="label">PEGY</div>
+            <div class="value"><strong id="pegyValue">0.72</strong><span>x</span></div>
+            <div class="tag" id="pegyTag">Strong</div>
+            <div class="range"><span class="thumb" id="pegyThumb" style="--pos: 24%"></span></div>
+          </article>
+        </div>
+      </div>
+
+      <aside class="panel side">
+        <h2>Scenario Controls</h2>
+        <div class="control">
+          <div class="control-row"><span>EPS growth</span><strong><span id="growthOut">12.2</span>%</strong></div>
+          <input id="growth" type="range" min="0" max="30" step="0.1" value="12.2">
+        </div>
+        <div class="control">
+          <div class="control-row"><span>Cash dividend/share</span><strong>৳<span id="divOut">4.00</span></strong></div>
+          <input id="dividend" type="range" min="0" max="8" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <div class="control-row"><span>Market price</span><strong>৳<span id="priceOut">141.70</span></strong></div>
+          <input id="price" type="range" min="80" max="170" step="0.1" value="141.7">
+        </div>
+        <p class="note">Default growth uses audited EPS 2020–2024 CAGR. Adjust sliders to test conservative or optimistic scenarios.</p>
+      </aside>
+    </section>
+
+    <!-- ── Tier 1 Gold Standard Metrics ── -->
+    <section class="panel section">
+      <div class="tier1-badge">★ Tier 1 — Gold Standard for DSE</div>
+      <h2>Full Valuation Picture</h2>
+      <div class="tier1-grid">
+
+        <article class="card tier1">
+          <div class="label">P/E vs DSE Avg</div>
+          <div class="value"><strong id="peVsDseValue">—</strong><span>%</span></div>
+          <div class="tag" id="peVsDseTag">—</div>
+          <p class="card-note">vs DSE avg P/E of <span id="dseAvgPeDisplay">15.0</span>x</p>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">P/B (NAV) Ratio</div>
+          <div class="value"><strong id="pbValue">—</strong><span>x</span></div>
+          <div class="tag" id="pbTag">—</div>
+          <div class="range"><span class="thumb" id="pbThumb" style="--pos: 50%"></span></div>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">Dividend Yield</div>
+          <div class="value"><strong id="t1DivYield">—</strong><span>%</span></div>
+          <div class="tag" id="t1DivYieldTag">—</div>
+          <p class="card-note">Cash dividend vs current price</p>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">PEGY</div>
+          <div class="value"><strong id="t1PegyValue">—</strong><span>x</span></div>
+          <div class="tag" id="t1PegyTag">—</div>
+          <p class="card-note">P/E ÷ (growth + yield)</p>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">Return on Equity</div>
+          <div class="value"><strong id="roeValue">—</strong><span>%</span></div>
+          <div class="tag" id="roeTag">—</div>
+          <p class="card-note">From annual report</p>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">Director / Sponsor Holding</div>
+          <div class="value"><strong id="dirValue">—</strong><span>%</span></div>
+          <div class="tag" id="dirTag">—</div>
+          <p class="card-note">From DSE ownership data</p>
+        </article>
+
+        <article class="card tier1">
+          <div class="label">P/S Ratio</div>
+          <div class="value"><strong id="psValue">—</strong><span>x</span></div>
+          <div class="tag" id="psTag">—</div>
+          <div class="range"><span class="thumb" id="psThumb" style="--pos: 50%"></span></div>
+        </article>
+
+      </div>
+      <p class="note">Tier 1 covers the seven gold-standard DSE metrics. P/E vs DSE Avg shows whether the stock trades at a premium or discount to the market. Update NAV, Revenue/Share, ROE, and Director Holding from annual reports.</p>
+    </section>
+
+    <!-- ── Core Facts ── -->
+    <section class="panel section">
+      <h2>Core Facts</h2>
+      <div class="facts">
+        <div class="fact"><span class="label">Input EPS</span><strong id="epsFact">13.07</strong></div>
+        <div class="fact"><span class="label">Growth Used</span><strong id="growthFact">12.2%</strong></div>
+        <div class="fact"><span class="label">Dividend Yield</span><strong id="yieldFact">2.82%</strong></div>
+        <div class="fact"><span class="label">Payout Ratio</span><strong id="payoutFact">30.60%</strong></div>
+      </div>
+    </section>
+
+    <!-- ── EPS Trend + Quick Decision ── -->
+    <section class="split">
+      <div class="panel section">
+        <h2>EPS Trend</h2>
+        <div class="bars" id="epsBars"></div>
+        <p class="note" id="epsNote">EPS values from the editable stock input above.</p>
+      </div>
+
+      <div class="panel section">
+        <h2>Quick Decision</h2>
+        <div class="decision">
+          <div><span class="dot"></span><span><strong>Workable:</strong> P/E around 10 means valuation is reasonable for a profitable pharma stock.</span></div>
+          <div><span class="dot blue"></span><span><strong>Attractive if growth holds:</strong> PEG stays good when EPS growth remains above roughly 10%.</span></div>
+          <div><span class="dot violet"></span><span><strong>NAV &amp; ROE check:</strong> P/B below 2.5 and ROE above 15% together signal a quality compounder.</span></div>
+          <div><span class="dot amber"></span><span><strong>Entry caution:</strong> price is near the 52-week high, so split entry or wait-for-dip is cleaner.</span></div>
+        </div>
+        <p class="note" id="formulaNote">P/E vs DSE Avg = (stock P/E ÷ DSE avg P/E − 1) × 100. PEG = P/E ÷ growth. PEGY = P/E ÷ (growth + yield). P/B = Price ÷ NAV. P/S = Price ÷ Revenue/Share.</p>
+      </div>
+    </section>
+
+    <footer>
+      Source figures are editable. Tier 1 additional inputs (NAV, Revenue/Share, ROE, Director Holding) must come from annual reports or DSE disclosures — they are not auto-fetched. This dashboard is for screening and education only, not financial advice.
+    </footer>
+  </main>
+
+  <script>
+    const preset = {
+      ticker: "BXPHARMA",
+      name: "Beximco Pharmaceuticals Ltd.",
+      date: "Jun 18, 2026",
+      price: 141.70,
+      eps: 13.07,
+      dividend: 4,
+      change: 5.20,
+      growth: 12.2,
+      epsHistory: `2020: 8.67\n2021: 11.49\n2022: 11.20\n2023: 10.34\n2024: 13.07`,
+      // Tier 1 additional
+      nav: 73.50,
+      revenuePerShare: 88.40,
+      roe: 14.50,
+      directorHolding: 38.50,
+      dseAvgPe: 15.0
+    };
+
+    const inputs = {
+      growth: document.querySelector("#growth"),
+      dividend: document.querySelector("#dividend"),
+      price: document.querySelector("#price"),
+      ticker: document.querySelector("#tickerInput"),
+      name: document.querySelector("#nameInput"),
+      date: document.querySelector("#dateInput"),
+      priceInput: document.querySelector("#priceInput"),
+      epsInput: document.querySelector("#epsInput"),
+      dividendInput: document.querySelector("#dividendInput"),
+      changeInput: document.querySelector("#changeInput"),
+      epsHistory: document.querySelector("#epsHistory"),
+      // Tier 1
+      navInput: document.querySelector("#navInput"),
+      revenueInput: document.querySelector("#revenueInput"),
+      roeInput: document.querySelector("#roeInput"),
+      directorInput: document.querySelector("#directorInput"),
+      dseAvgPeInput: document.querySelector("#dseAvgPeInput")
+    };
+
+    const out = {
+      mark: document.querySelector("#stockMark"),
+      title: document.querySelector("#stockTitle"),
+      subtitle: document.querySelector("#stockSubtitle"),
+      sourceDate: document.querySelector("#sourceDate"),
+      heroPrice: document.querySelector("#heroPrice"),
+      heroChange: document.querySelector("#heroChange"),
+      growth: document.querySelector("#growthOut"),
+      dividend: document.querySelector("#divOut"),
+      price: document.querySelector("#priceOut"),
+      // Original ratio cards
+      pe: document.querySelector("#peValue"),
+      peg: document.querySelector("#pegValue"),
+      pegy: document.querySelector("#pegyValue"),
+      peTag: document.querySelector("#peTag"),
+      pegTag: document.querySelector("#pegTag"),
+      pegyTag: document.querySelector("#pegyTag"),
+      peThumb: document.querySelector("#peThumb"),
+      pegThumb: document.querySelector("#pegThumb"),
+      pegyThumb: document.querySelector("#pegyThumb"),
+      // Core Facts
+      epsFact: document.querySelector("#epsFact"),
+      growthFact: document.querySelector("#growthFact"),
+      yieldFact: document.querySelector("#yieldFact"),
+      payoutFact: document.querySelector("#payoutFact"),
+      // Score
+      scoreRing: document.querySelector("#scoreRing"),
+      scoreText: document.querySelector("#scoreText"),
+      mainVerdict: document.querySelector("#mainVerdict"),
+      mainText: document.querySelector("#mainText"),
+      // EPS bars
+      epsBars: document.querySelector("#epsBars"),
+      epsNote: document.querySelector("#epsNote"),
+      fetchStatus: document.querySelector("#fetchStatus"),
+      // Tier 1 metric cards
+      peVsDseValue: document.querySelector("#peVsDseValue"),
+      peVsDseTag: document.querySelector("#peVsDseTag"),
+      dseAvgPeDisplay: document.querySelector("#dseAvgPeDisplay"),
+      pbValue: document.querySelector("#pbValue"),
+      pbTag: document.querySelector("#pbTag"),
+      pbThumb: document.querySelector("#pbThumb"),
+      t1DivYield: document.querySelector("#t1DivYield"),
+      t1DivYieldTag: document.querySelector("#t1DivYieldTag"),
+      t1PegyValue: document.querySelector("#t1PegyValue"),
+      t1PegyTag: document.querySelector("#t1PegyTag"),
+      roeValue: document.querySelector("#roeValue"),
+      roeTag: document.querySelector("#roeTag"),
+      dirValue: document.querySelector("#dirValue"),
+      dirTag: document.querySelector("#dirTag"),
+      psValue: document.querySelector("#psValue"),
+      psTag: document.querySelector("#psTag"),
+      psThumb: document.querySelector("#psThumb")
+    };
+
+    let stock = { ...preset };
+
+    // ── Helpers ──
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function parseNumber(value, fallback = 0) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function parseEpsHistory(text) {
+      return text
+        .split(/\n|,/)
+        .map((line) => {
+          const match = line.trim().match(/^([^:=-]+)[:=-]\s*(-?\d+(?:\.\d+)?)/);
+          if (!match) return null;
+          return { label: match[1].trim(), value: Number(match[2]) };
+        })
+        .filter((item) => item && Number.isFinite(item.value) && item.value > 0);
+    }
+
+    function historyGrowth(history) {
+      if (history.length < 2) return null;
+      const first = history[0].value;
+      const last = history[history.length - 1].value;
+      const periods = history.length - 1;
+      if (first <= 0 || last <= 0 || periods <= 0) return null;
+      return (Math.pow(last / first, 1 / periods) - 1) * 100;
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    // ── Tag classifiers ──
+
+    function classifyPe(pe) {
+      if (pe <= 12) return ["Good", ""];
+      if (pe <= 18) return ["Fair", "warn"];
+      return ["Expensive", "bad"];
+    }
+
+    function classifyPeg(value) {
+      if (!Number.isFinite(value)) return ["—", "blue"];
+      if (value < 1) return ["Attractive", ""];
+      if (value < 1.5) return ["Reasonable", "blue"];
+      if (value < 2) return ["Stretched", "warn"];
+      return ["Weak", "bad"];
+    }
+
+    function classifyPeVsDse(premiumPct) {
+      if (premiumPct < -15) return ["Discount", ""];
+      if (premiumPct <= 15) return ["In-line", "blue"];
+      if (premiumPct <= 40) return ["Premium", "warn"];
+      return ["Rich", "bad"];
+    }
+
+    function classifyPb(pb) {
+      if (pb <= 1) return ["Deep Value", ""];
+      if (pb <= 1.8) return ["Reasonable", "blue"];
+      if (pb <= 3) return ["Fair", "warn"];
+      return ["Expensive", "bad"];
+    }
+
+    function classifyDivYield(yieldPct) {
+      if (yieldPct >= 5) return ["High", ""];
+      if (yieldPct >= 2.5) return ["Decent", "blue"];
+      if (yieldPct >= 1) return ["Modest", "warn"];
+      return ["Low", "bad"];
+    }
+
+    function classifyRoe(roe) {
+      if (roe >= 20) return ["Excellent", ""];
+      if (roe >= 15) return ["Good", "blue"];
+      if (roe >= 10) return ["Moderate", "warn"];
+      return ["Weak", "bad"];
+    }
+
+    function classifyDirector(holding) {
+      if (holding >= 30) return ["Strong", ""];
+      if (holding >= 20) return ["Moderate", "blue"];
+      if (holding >= 10) return ["Low", "warn"];
+      return ["Very Low", "bad"];
+    }
+
+    function classifyPs(ps) {
+      if (ps < 1) return ["Cheap", ""];
+      if (ps < 2) return ["Fair", "blue"];
+      if (ps < 4) return ["Rich", "warn"];
+      return ["Expensive", "bad"];
+    }
+
+    function updateTag(el, label, tone) {
+      el.className = `tag ${tone}`.trim();
+      el.textContent = label;
+    }
+
+    // ── Render EPS bars ──
+
+    function renderEpsBars(history) {
+      const rows = history.length ? history : parseEpsHistory(preset.epsHistory);
+      const max = Math.max(...rows.map((item) => item.value), 1);
+      out.epsBars.innerHTML = rows.map((item, index) => {
+        const width = clamp(item.value / max * 100, 4, 100);
+        const tone = index === rows.length - 1 ? "green" : item.value >= rows[Math.max(0, index - 1)].value ? "green" : "amber";
+        return `<div class="bar-row"><span>${escapeHtml(item.label)}</span><div class="track"><div class="fill ${tone}" style="--w: ${width}%"></div></div><strong>${item.value.toFixed(2)}</strong></div>`;
+      }).join("");
+      out.epsNote.textContent = rows.length
+        ? "EPS values from the editable stock input above."
+        : "Add EPS history to calculate growth and draw the trend.";
+    }
+
+    // ── Sync range slider limits ──
+
+    function syncRangeLimits() {
+      const maxPrice = Math.max(stock.price * 1.4, stock.price + 10, 10);
+      inputs.price.max = maxPrice.toFixed(2);
+      inputs.price.min = "0";
+      inputs.price.value = stock.price;
+
+      const maxDividend = Math.max(stock.dividend * 2.5, stock.dividend + 2, 2);
+      inputs.dividend.max = maxDividend.toFixed(2);
+      inputs.dividend.min = "0";
+      inputs.dividend.value = stock.dividend;
+    }
+
+    // ── Apply stock from form fields ──
+
+    function applyStockFromFields(syncGrowth = false) {
+      stock = {
+        ticker: inputs.ticker.value.trim() || "STOCK",
+        name: inputs.name.value.trim() || "Custom Stock",
+        date: inputs.date.value.trim() || "Custom data",
+        price: Math.max(0, parseNumber(inputs.priceInput.value, stock.price)),
+        eps: Math.max(0, parseNumber(inputs.epsInput.value, stock.eps)),
+        dividend: Math.max(0, parseNumber(inputs.dividendInput.value, stock.dividend)),
+        change: parseNumber(inputs.changeInput.value, 0),
+        growth: parseNumber(inputs.growth.value, stock.growth),
+        epsHistory: inputs.epsHistory.value,
+        // Tier 1
+        nav: Math.max(0, parseNumber(inputs.navInput.value, stock.nav)),
+        revenuePerShare: Math.max(0, parseNumber(inputs.revenueInput.value, stock.revenuePerShare)),
+        roe: Math.max(0, parseNumber(inputs.roeInput.value, stock.roe)),
+        directorHolding: clamp(parseNumber(inputs.directorInput.value, stock.directorHolding), 0, 100),
+        dseAvgPe: Math.max(1, parseNumber(inputs.dseAvgPeInput.value, stock.dseAvgPe))
+      };
+
+      const history = parseEpsHistory(stock.epsHistory);
+      const calculatedGrowth = historyGrowth(history);
+      if (syncGrowth && calculatedGrowth !== null) {
+        stock.growth = clamp(calculatedGrowth, 0, 60);
+        inputs.growth.max = Math.max(30, Math.ceil(stock.growth + 5)).toString();
+        inputs.growth.value = stock.growth.toFixed(1);
+      }
+
+      syncRangeLimits();
+      update();
+    }
+
+    // ── Reset to BXPHARMA preset ──
+
+    function resetPreset() {
+      inputs.ticker.value = preset.ticker;
+      inputs.name.value = preset.name;
+      inputs.date.value = preset.date;
+      inputs.priceInput.value = preset.price.toFixed(2);
+      inputs.epsInput.value = preset.eps.toFixed(2);
+      inputs.dividendInput.value = preset.dividend.toFixed(2);
+      inputs.changeInput.value = preset.change.toFixed(2);
+      inputs.epsHistory.value = preset.epsHistory;
+      inputs.navInput.value = preset.nav.toFixed(2);
+      inputs.revenueInput.value = preset.revenuePerShare.toFixed(2);
+      inputs.roeInput.value = preset.roe.toFixed(2);
+      inputs.directorInput.value = preset.directorHolding.toFixed(2);
+      inputs.dseAvgPeInput.value = preset.dseAvgPe.toFixed(1);
+      inputs.growth.max = "30";
+      inputs.growth.value = preset.growth;
+      applyStockFromFields(false);
+    }
+
+    // ── Status message ──
+
+    function setStatus(message, tone = "") {
+      out.fetchStatus.textContent = message;
+      out.fetchStatus.style.color = tone === "error" ? "var(--red)" : tone === "ok" ? "var(--green)" : "var(--muted)";
+    }
+
+    function formatHistory(rows) {
+      return rows.map((row) => `${row.label}: ${Number(row.value).toFixed(2)}`).join("\n");
+    }
+
+    // ── DSE fetch ──
+
+    async function fetchDseStock() {
+      const ticker = inputs.ticker.value.trim().toUpperCase();
+      if (!ticker) {
+        setStatus("Enter a DSE ticker first, for example BXPHARMA.", "error");
+        return;
+      }
+      setStatus(`Fetching ${ticker} from DSE...`);
+      try {
+        const response = await fetch(`/api/dse?ticker=${encodeURIComponent(ticker)}`, { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || data.error) throw new Error(data.error || "DSE fetch failed");
+
+        inputs.ticker.value = data.ticker || ticker;
+        inputs.name.value = data.name || data.ticker || ticker;
+        inputs.date.value = data.sourceDate || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+        if (data.price) inputs.priceInput.value = Number(data.price).toFixed(2);
+        if (data.eps) inputs.epsInput.value = Number(data.eps).toFixed(2);
+        if (data.dividendPerShare != null) inputs.dividendInput.value = Number(data.dividendPerShare).toFixed(2);
+        if (data.change != null) inputs.changeInput.value = Number(data.change).toFixed(2);
+        if (Array.isArray(data.epsHistory) && data.epsHistory.length) inputs.epsHistory.value = formatHistory(data.epsHistory);
+        // Tier 1 fields from DSE if available
+        if (data.nav != null) inputs.navInput.value = Number(data.nav).toFixed(2);
+        if (data.revenuePerShare != null) inputs.revenueInput.value = Number(data.revenuePerShare).toFixed(2);
+        if (data.roe != null) inputs.roeInput.value = Number(data.roe).toFixed(2);
+        if (data.directorHolding != null) inputs.directorInput.value = Number(data.directorHolding).toFixed(2);
+
+        applyStockFromFields(true);
+        const peNote = data.pe?.audited ? ` Audited P/E from DSE: ${Number(data.pe.audited).toFixed(2)}.` : "";
+        setStatus(`Updated from DSE at ${new Date(data.fetchedAt).toLocaleTimeString()}.${peNote} Enter NAV/Revenue/ROE/Director Holding manually.`, "ok");
+      } catch (error) {
+        setStatus(`Could not fetch DSE data: ${error.message}`, "error");
+      }
+    }
+
+    // ── Main update ──
+
+    function update() {
+      const growth = Number(inputs.growth.value);
+      const dividend = Number(inputs.dividend.value);
+      const price = Number(inputs.price.value);
+      const eps = stock.eps;
+
+      // Core ratios
+      const pe = eps > 0 ? price / eps : Infinity;
+      const yieldPct = price > 0 ? dividend / price * 100 : 0;
+      const payout = eps > 0 ? dividend / eps * 100 : Infinity;
+      const peg = growth > 0 ? pe / growth : Infinity;
+      const pegy = (growth + yieldPct) > 0 ? pe / (growth + yieldPct) : Infinity;
+
+      // Tier 1 ratios
+      const pb = stock.nav > 0 ? price / stock.nav : null;
+      const ps = stock.revenuePerShare > 0 ? price / stock.revenuePerShare : null;
+      const dseAvgPe = stock.dseAvgPe;
+      const peVsDsePct = (Number.isFinite(pe) && dseAvgPe > 0) ? ((pe / dseAvgPe) - 1) * 100 : null;
+
+      // Persist scenario values
+      stock.price = price;
+      stock.dividend = dividend;
+      stock.growth = growth;
+
+      // Sync number inputs with sliders
+      inputs.priceInput.value = price.toFixed(2);
+      inputs.dividendInput.value = dividend.toFixed(2);
+
+      // ── Header / hero ──
+      out.mark.textContent = stock.ticker.slice(0, 2).toUpperCase() || "ST";
+      out.title.textContent = `${stock.ticker} Ratio View`;
+      out.subtitle.textContent = `${stock.name} | DSE Tier 1 screening`;
+      out.sourceDate.textContent = `Data: ${stock.date}`;
+      out.heroPrice.textContent = `৳${price.toFixed(2)}`;
+      out.heroChange.textContent = `${stock.change >= 0 ? "+" : ""}${stock.change.toFixed(2)}%`;
+      out.heroChange.style.color = stock.change >= 0 ? "var(--green)" : "var(--red)";
+      out.growth.textContent = growth.toFixed(1);
+      out.dividend.textContent = dividend.toFixed(2);
+      out.price.textContent = price.toFixed(2);
+
+      // ── Core ratio cards ──
+      out.pe.textContent = Number.isFinite(pe) ? pe.toFixed(2) : "—";
+      out.peg.textContent = Number.isFinite(peg) ? peg.toFixed(2) : "—";
+      out.pegy.textContent = Number.isFinite(pegy) ? pegy.toFixed(2) : "—";
+
+      const [peLabel, peTone] = classifyPe(pe);
+      const [pegLabel, pegTone] = classifyPeg(peg);
+      const [pegyLabel, pegyTone] = classifyPeg(pegy);
+      updateTag(out.peTag, peLabel, peTone);
+      updateTag(out.pegTag, pegLabel, pegTone);
+      updateTag(out.pegyTag, pegyLabel, pegyTone);
+
+      out.peThumb.style.setProperty("--pos", `${clamp(pe / 25 * 100, 4, 96)}%`);
+      out.pegThumb.style.setProperty("--pos", `${clamp(peg / 3 * 100, 4, 96)}%`);
+      out.pegyThumb.style.setProperty("--pos", `${clamp(pegy / 3 * 100, 4, 96)}%`);
+
+      // ── Core facts ──
+      out.epsFact.textContent = eps > 0 ? eps.toFixed(2) : "—";
+      out.growthFact.textContent = `${growth.toFixed(1)}%`;
+      out.yieldFact.textContent = price > 0 ? `${yieldPct.toFixed(2)}%` : "—";
+      out.payoutFact.textContent = Number.isFinite(payout) ? `${payout.toFixed(2)}%` : "—";
+
+      // ── Tier 1 metric cards ──
+
+      // 1. P/E vs DSE Avg
+      if (peVsDsePct !== null) {
+        const sign = peVsDsePct >= 0 ? "+" : "";
+        out.peVsDseValue.textContent = `${sign}${peVsDsePct.toFixed(1)}`;
+        const [pvdLabel, pvdTone] = classifyPeVsDse(peVsDsePct);
+        updateTag(out.peVsDseTag, pvdLabel, pvdTone);
+      } else {
+        out.peVsDseValue.textContent = "—";
+        updateTag(out.peVsDseTag, "—", "blue");
+      }
+      out.dseAvgPeDisplay.textContent = dseAvgPe.toFixed(1);
+
+      // 2. P/B
+      if (pb !== null) {
+        out.pbValue.textContent = pb.toFixed(2);
+        const [pbLabel, pbTone] = classifyPb(pb);
+        updateTag(out.pbTag, pbLabel, pbTone);
+        out.pbThumb.style.setProperty("--pos", `${clamp(pb / 6 * 100, 4, 96)}%`);
+      } else {
+        out.pbValue.textContent = "—";
+        updateTag(out.pbTag, "Enter NAV", "blue");
+        out.pbThumb.style.setProperty("--pos", "50%");
+      }
+
+      // 3. Dividend Yield (Tier 1 card)
+      out.t1DivYield.textContent = price > 0 ? yieldPct.toFixed(2) : "—";
+      const [dyLabel, dyTone] = classifyDivYield(yieldPct);
+      updateTag(out.t1DivYieldTag, dyLabel, dyTone);
+
+      // 4. PEGY (Tier 1 card — mirrors main card)
+      out.t1PegyValue.textContent = Number.isFinite(pegy) ? pegy.toFixed(2) : "—";
+      const [t1PegyLabel, t1PegyTone] = classifyPeg(pegy);
+      updateTag(out.t1PegyTag, t1PegyLabel, t1PegyTone);
+
+      // 5. ROE
+      out.roeValue.textContent = stock.roe > 0 ? stock.roe.toFixed(2) : "—";
+      const [roeLabel, roeTone] = classifyRoe(stock.roe);
+      updateTag(out.roeTag, roeLabel, roeTone);
+
+      // 6. Director / Sponsor Holding
+      out.dirValue.textContent = stock.directorHolding > 0 ? stock.directorHolding.toFixed(2) : "—";
+      const [dirLabel, dirTone] = classifyDirector(stock.directorHolding);
+      updateTag(out.dirTag, dirLabel, dirTone);
+
+      // 7. P/S
+      if (ps !== null) {
+        out.psValue.textContent = ps.toFixed(2);
+        const [psLabel, psTone] = classifyPs(ps);
+        updateTag(out.psTag, psLabel, psTone);
+        out.psThumb.style.setProperty("--pos", `${clamp(ps / 6 * 100, 4, 96)}%`);
+      } else {
+        out.psValue.textContent = "—";
+        updateTag(out.psTag, "Enter Revenue", "blue");
+        out.psThumb.style.setProperty("--pos", "50%");
+      }
+
+      // ── EPS bars ──
+      const history = parseEpsHistory(stock.epsHistory);
+      renderEpsBars(history);
+
+      // ── Score (7 components, 100 pts total) ──
+      // P/E quality            — max 20
+      const peScore   = Number.isFinite(pe)   ? clamp((18 - pe)   / 12   * 20, 0, 20) : 0;
+      // PEG                    — max 15
+      const pegScore  = Number.isFinite(peg)  ? clamp((1.8 - peg) / 1.3  * 15, 0, 15) : 0;
+      // PEGY                   — max 10
+      const pegyScore = Number.isFinite(pegy) ? clamp((1.6 - pegy)/ 1.2  * 10, 0, 10) : 0;
+      // P/B                    — max 20 (null = neutral 10)
+      const pbScore   = pb !== null ? clamp((5 - pb)    / 4    * 20, 0, 20) : 10;
+      // ROE                    — max 15
+      const roeScore  = clamp((stock.roe - 5) / 15   * 15, 0, 15);
+      // P/S                    — max 10 (null = neutral 5)
+      const psScore   = ps !== null ? clamp((4 - ps)    / 3    * 10, 0, 10) : 5;
+      // Director holding       — max 10
+      const dirScore  = clamp((stock.directorHolding - 10) / 20 * 10, 0, 10);
+
+      const score = Math.round(peScore + pegScore + pegyScore + pbScore + roeScore + psScore + dirScore);
+      out.scoreRing.style.setProperty("--score", score);
+      out.scoreText.textContent = score;
+
+      // ── Verdict ──
+      if (score >= 75) {
+        out.mainVerdict.textContent = "Strong Tier 1 setup — multiple metrics support the stock";
+        out.mainText.textContent = "P/E, PEGY, P/B, and ROE all point positive. Dividend adds income support. The main risk is buying after a sharp price run.";
+      } else if (score >= 55) {
+        out.mainVerdict.textContent = "Reasonable valuation — watch entry price and growth delivery";
+        out.mainText.textContent = "The stock is workable across most Tier 1 metrics. It becomes more attractive if EPS growth stays double-digit or the price cools down from highs.";
+      } else {
+        out.mainVerdict.textContent = "Wait for better margin of safety";
+        out.mainText.textContent = "At this scenario, the combined Tier 1 picture does not fully justify current price. A lower entry, stronger ROE, or rising EPS growth would improve the setup.";
+      }
+    }
+
+    // ── Event listeners ──
+
+    inputs.growth.addEventListener("input", update);
+    inputs.dividend.addEventListener("input", update);
+    inputs.price.addEventListener("input", update);
+    document.querySelector("#applyStock").addEventListener("click", () => applyStockFromFields(false));
+    document.querySelector("#useHistory").addEventListener("click", () => applyStockFromFields(true));
+    document.querySelector("#resetBx").addEventListener("click", resetPreset);
+    document.querySelector("#fetchDse").addEventListener("click", fetchDseStock);
+
+    [
+      "ticker","name","date","priceInput","epsInput","dividendInput","changeInput","epsHistory",
+      "navInput","revenueInput","roeInput","directorInput","dseAvgPeInput"
+    ].forEach((key) => {
+      inputs[key].addEventListener("change", () => applyStockFromFields(false));
+    });
+
+    // ── Boot ──
+    resetPreset();
+    fetchDseStock();
+  </script>
+</body>
+</html>
